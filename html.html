@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه برگزاری آزمون آنلاین</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 25px 0;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .exam-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .info-box {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-right: 5px solid #3498db;
+        }
+        
+        .info-box h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box h2 i {
+            color: #3498db;
+        }
+        
+        .info-box ul {
+            list-style-type: none;
+            padding-right: 15px;
+        }
+        
+        .info-box li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box li:last-child {
+            border-bottom: none;
+        }
+        
+        .info-box li i {
+            color: #27ae60;
+        }
+        
+        .iframe-container {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .iframe-header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .iframe-header h3 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .iframe-box {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+        
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #2980b9, #1c5a87);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(41, 128, 185, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #refresh-btn {
+            background: linear-gradient(to right, #27ae60, #219653);
+        }
+        
+        #refresh-btn:hover {
+            background: linear-gradient(to right, #219653, #1e8449);
+            box-shadow: 0 5px 12px rgba(39, 174, 96, 0.3);
+        }
+        
+        #fullscreen-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+        }
+        
+        #fullscreen-btn:hover {
+            background: linear-gradient(to right, #8e44ad, #7d3c98);
+            box-shadow: 0 5px 12px rgba(155, 89, 182, 0.3);
+        }
+        
+        .url-display {
+            background-color: #f8f9fa;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border-right: 4px solid #3498db;
+            font-family: monospace;
+            color: #2c3e50;
+            direction: ltr;
+            word-break: break-all;
+            flex-grow: 1;
+            margin-left: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 30px;
+            color: #555;
+            font-size: 0.95rem;
+            border-top: 1px solid #ddd;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            border-right: 5px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .warning i {
+            font-size: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+            
+            .url-display {
+                margin: 0;
+                text-align: center;
+            }
+            
+            .iframe-box {
+                height: 500px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .iframe-box {
+                height: 400px;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .info-box, .iframe-header, .controls {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> سامانه برگزاری آزمون آنلاین</h1>
+            <p>محیطی امن و مطمئن برای آزمون‌های آنلاین - محتوای آزمون در قاب زیر نمایش داده می‌شود</p>
+        </header>
+        
+        <div class="exam-container">
+            <div class="info-box">
+                <h2><i class="fas fa-info-circle"></i> راهنمای آزمون</h2>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> زمان آزمون محدود است، پس از اعلام شروع، زمان‌سنج آغاز می‌شود</li>
+                    <li><i class="fas fa-check-circle"></i> قبل از شروع آزمون، از اتصال اینترنت مطمئن شوید</li>
+                    <li><i class="fas fa-check-circle"></i> در طول آزمون از به روز کردن صفحه یا خروج از آن خودداری کنید</li>
+                    <li><i class="fas fa-check-circle"></i> پس از اتمام آزمون، پاسخ‌ها به صورت خودکار ثبت می‌شوند</li>
+                    <li><i class="fas fa-check-circle"></i> در صورت بروز هرگونه مشکل فنی، با پشتیبانی تماس بگیرید</li>
+                </ul>
+            </div>
+            
+            <div class="iframe-container">
+                <div class="iframe-header">
+                    <h3><i class="fas fa-external-link-alt"></i> محتوای آزمون در حال بارگذاری...</h3>
+                    <div class="url-display">https://digiform.ir/we082d2c7</div>
+                </div>
+                
+                <div class="iframe-box">
+                    <div class="loader" id="loader">
+                        <div class="spinner"></div>
+                        <p>در حال بارگذاری محتوای آزمون...</p>
+                    </div>
+                    <iframe id="examFrame" src="https://digiform.ir/we082d2c7" title="محتوای آزمون آنلاین" allow="camera; microphone; fullscreen"></iframe>
+                </div>
+            </div>
+            
+            <div class="warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>توجه:</strong> این صفحه تنها یک قاب نمایشی برای محتوای آزمون فراهم می‌کند. مسئولیت محتوا و عملکرد آزمون بر عهده‌ی ارائه‌دهنده اصلی (digiform.ir) می‌باشد.
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="refresh-btn" onclick="refreshFrame()">
+                    <i class="fas fa-redo-alt"></i> بارگذاری مجدد آزمون
+                </button>
+                
+                <button id="fullscreen-btn" onclick="toggleFullscreen()">
+                    <i class="fas fa-expand"></i> نمایش تمام صفحه
+                </button>
+                
+                <button onclick="openOriginal()">
+                    <i class="fas fa-external-link-alt"></i> باز کردن در تب جدید
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>تمامی حقوق برای سامانه آزمون آنلاین محفوظ است. © ۱۴۰۳</p>
+            <p>این صفحه برای نمایش محتوای آزمون از آدرس https://digiform.ir/we082d2c7 استفاده می‌کند.</p>
+        </footer>
+    </div>
+
+    <script>
+        // کنترل نمایش loader
+        const examFrame = document.getElementById('examFrame');
+        const loader = document.getElementById('loader');
+        
+        // پنهان کردن loader پس از بارگذاری iframe
+        examFrame.addEventListener('load', function() {
+            loader.classList.add('hidden');
+            document.querySelector('.iframe-header h3').innerHTML = '<i class="fas fa-external-link-alt"></i> محتوای آزمون بارگذاری شد';
+        });
+        
+        // نمایش loader در صورت بروز خطا
+        examFrame.addEventListener('error', function() {
+            loader.classList.remove('hidden');
+            loader.innerHTML = `
+                <div style="color: #e74c3c; font-size: 3rem; margin-bottom: 15px;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <p style="color: #e74c3c; text-align: center;">
+                    خطا در بارگذاری محتوای آزمون<br>
+                    لطفاً اتصال اینترنت خود را بررسی کنید
+                </p>
+                <button onclick="refreshFrame()" style="margin-top: 15px;">تلاش مجدد</button>
+            `;
+            document.querySelector('.iframe-header h3').innerHTML = '<i class="fas fa-exclamation-triangle"></i> خطا در بارگذاری محتوای آزمون';
+        });
+        
+        // تابع بارگذاری مجدد iframe
+        function refreshFrame() {
+            loader.classList.remove('hidden');
+            loader.innerHTML = `
+                <div class="spinner"></div>
+                <p>در حال بارگذاری مجدد محتوای آزمون...</p>
+            `;
+            document.querySelector('.iframe-header h3').innerHTML = '<i class="fas fa-external-link-alt"></i> محتوای آزمون در حال بارگذاری مجدد...';
+            
+            examFrame.src = examFrame.src;
+        }
+        
+        // تابع نمایش تمام صفحه iframe
+        function toggleFullscreen() {
+            const iframeContainer = document.querySelector('.iframe-box');
+            
+            if (!document.fullscreenElement) {
+                if (iframeContainer.requestFullscreen) {
+                    iframeContainer.requestFullscreen();
+                } else if (iframeContainer.webkitRequestFullscreen) {
+                    iframeContainer.webkitRequestFullscreen();
+                } else if (iframeContainer.msRequestFullscreen) {
+                    iframeContainer.msRequestFullscreen();
+                }
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-compress"></i> خروج از حالت تمام صفحه';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-expand"></i> نمایش تمام صفحه';
+            }
+        }
+        
+        // تغییر متن دکمه تمام صفحه هنگام خروج از حالت تمام صفحه
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        document.addEventListener('msfullscreenchange', updateFullscreenButton);
+        
+        function updateFullscreenButton() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-expand"></i> نمایش تمام صفحه';
+            }
+        }
+        
+        // تابع باز کردن لینک اصلی در تب جدید
+        function openOriginal() {
+            window.open('https://digiform.ir/we082d2c7', '_blank');
+        }
+        
+        // نمایش زمان باقیمانده (نمایشی)
+        function updateTimer() {
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                // این قسمت برای نمایش نمونه است
+                // در حالت واقعی باید زمان واقعی آزمون دریافت شود
+                const now = new Date();
+                const endTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 ساعت بعد
+                const timeLeft = endTime - now;
+                
+                const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                timerElement.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // به روز رسانی تایمر هر ثانیه
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
